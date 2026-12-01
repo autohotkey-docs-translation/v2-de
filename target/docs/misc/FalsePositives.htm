@@ -1,0 +1,133 @@
+<!DOCTYPE HTML>
+<html lang="de">
+<head>
+<title>Malware False Positives | AutoHotkey v2</title>
+<meta name="description" content="Erfahren Sie mehr darüber, warum die EXE-Dateien von AutoHotkey und kompilierte Skripte manchmal als Malware (Schadprogramm) erkannt werden." />
+<meta name="ahk:equiv-v1" content="index.htm" />
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<link href="../static/theme.css" rel="stylesheet" />
+<link href="../static/dark.css" rel="stylesheet" media="(prefers-color-scheme: dark)" id="dark_css" />
+<script src="../static/content.js" id="content_js"></script>
+<script src="../static/ga4.js"></script>
+</head>
+<body><script>site.init();</script>
+
+<h1>Malware False Positives</h1>
+
+<p>Gelegentlich werden die EXE-Dateien von AutoHotkey als Malware (Schadprogramm) eingestuft, meist mit vagen Begriffen wie "Trojan.Heur!" oder "Malicious.high.ml.score" und manchmal auch mit spezifischeren (aber falschen) Begriffen wie "Trojan:Win32/Wacatac.H!ml". Grundsätzlich gibt es keine Erklärung oder Belege dafür, warum die Dateien diese Einstufung erhalten haben. Daher bleibt einem nichts anderes übrig, als dem jeweiligen Anbieter <a href="https://www.autohotkey.com/boards/viewtopic.php?f=17&t=62266">alle False-Positives (Falschmeldungen) mitzuteilen</a>.</p>
+<p>Dieses Dokument liefert einige mögliche Erklärungen dafür, warum das passiert.</p>
+
+<h2 id="crt">C-Laufzeitbibliothek</h2>
+<p>In v2.0.32 und niedriger wurden die EXE-Dateien von AutoHotkey mit der statisch verlinkten C-Laufzeitbibliothek erstellt. Dies hat praktisch den Effekt, dass C-Laufzeitfunktionen in die EXE-Datei selbst integriert werden, um die Portabilität der Datei zu verbessern. Hierbei handelt es sich um Microsoft-Code. Allein daraus lässt sich jedoch nicht auf das Verhalten oder die Absicht des Programms schließen. Einige Entwickler beobachten eine höhere Rate von False-Positives, wenn die Laufzeit statisch verlinkt ist, einschließlich Erkennungen durch den Microsoft Defender.</p>
+<p>Windows 10 und höher enthalten die "Universal CRT". Diese Laufzeit bewahrt die Portabilität des Programms, reduziert potenziell auftretende Malware False Positives und verringert sogar die Dateigröße. Für ältere, unterstützte Windows-Versionen kann die Universal CRT via <a href="https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist#latest-supported-redistributable-version">Microsoft Visual C++ Redistributable</a> oder <a href="https://catalog.update.microsoft.com/Search.aspx?q=KB3118401">Windows-Update KB3118401</a> installiert werden.</p>
+
+<h2 id="Detection_Methods">Erkennungsmethoden</h2>
+<p>Eine Erkennung auf Basis einer Signaturdatenbank ist nur möglich, wenn die Signatur einer Datei bereits in der Datenbank hinterlegt ist. Um neue oder unbekannte Bedrohungen zu identifizieren, greifen Sicherheitsprodukte auf zahlreiche weitere Strategien zurück, darunter regelbasierte Heuristik und Machine Learning.</p>
+<p>Neue Releases oder kompilierte Skripte haben oft eine eigene, eindeutige Signatur, wodurch sie seltener mit einer bereits als sicher verifizierten Signatur übereinstimmen und somit eher auf Basis von Vermutungen bewertet werden.</p>
+
+<p>Eine automatisierte Analyse einer Datei kann keinesfalls die Absicht eines Programms feststellen, sondern lediglich eine Risikobewertung anhand verschiedener Faktoren vornehmen. Aus praktischen Gründen wird wohl vor allem dem statischen Inhalt der Datei großes Gewicht beigemessen: Funktionsimporte, Zeichenketten, Code und andere Indikatoren.</p>
+<ul>
+  <li><p><strong>Importe:</strong> Die Funktionsimporttabelle ist eine Liste von Funktionen, die das Programm aus Systemkomponenten oder anderen DLL-Dateien importiert. Die Funktionsimporte eines Programms zu inspizieren, kann Aufschluss über dessen Funktionalität geben. Funktionsimporte können zur Risikobewertung mit bekannten Angriffstechniken abgeglichen werden, obwohl eine Funktion je nach Nutzung oft sowohl harmlos als auch schädlich sein kann.</p></li>
+  <li><p><strong>Zeichenketten:</strong> Da Funktionen zur Laufzeit aufgelöst werden können, durchsuchen Analyzers (Prüfprogramme) auch den Inhalt der Datei nach Funktionsnamen. Wird der Name einer heiklen API in der Datei, aber nicht in der Importtabelle gefunden, könnte dies auf den Versuch hindeuten, die Erkennung zu umgehen. Andere Zeichenketten in der Datei könnten ebenfalls Einfluss haben, z.B. bestimmte Namen von Umgebungsvariablen (<a href="#T1059_003">T1059.003</a>), Fensterklassen oder Fenstertitel (<a href="#T1057">T1057</a>).</p></li>
+  <li><p><strong>Code:</strong> Code kann automatisiert dekompiliert und analysiert oder an Machine-Learning-Modelle übergeben werden. Dadurch lassen sich Muster erkennen, die weit über das bloße Importieren einer bestimmten Funktion hinausgehen.</p></li>
+  <li><p><strong>Mehr:</strong> Wenn der Payload oder Code innerhalb der Datei nicht vollständig analysiert werden kann, liegt es nahe, die Datei mit Vorsicht zu behandeln. Analyzers stufen Payloads als verdächtig ein, die ausführbar sind oder mutmaßlich komprimiert, verschlüsselt oder verschleiert wurden.</p></li>
+</ul>
+
+<h2 id="MITRE">MITRE ATT&amp;CK<sup>®</sup>-Indikatoren</h2>
+<p>MITRE ATT&amp;CK<sup>®</sup> ist eine öffentlich zugängliche Wissensdatenbank bösartiger Taktiken und Techniken auf Basis realer Beobachtungen. Die Datenbank wird von einigen PE-Analyzers und Sandboxes herangezogen. Diese Taktiken und Techniken sind vermutlich genau das, worauf Antiviren-Heuristiken ausgelegt sind. Manche Indikatoren sind für sich genommen harmlos und ganz normal, doch mehrere davon können den "Malware-Score" einer Datei in die Höhe treiben.</p>
+<p>In den meisten Fällen hängen diese mit importierten Funktionen zusammen, die ein Skript potenziell nutzen könnte.</p>
+
+<h3 id="T1027_002">T1027.002 Obfuscation: Software Packing</h3>
+<p>Analyzers und Sandboxes melden gepackte Dateien auf unterschiedliche Weise – entweder nur allgemein oder konkret mit dem Hinweis auf UPX. Die Setup-Datei von AutoHotkey v2.0.0 bis v2.0.32 ist mit UPX komprimiert.</p>
+<p>UPX ist Open Source und entpackbar. Selbst einige kostenlose Tools sind in der Lage, die entpackte Version der Datei automatisch zu analysieren. Trotzdem stufen Analyzers und Sandboxes UPX als Risikoindikator ein, wodurch es vermutlich auch von Antiviren-Heuristiken negativ bewertet wird.</p>
+<p>Tests mit AutoHotkey-Setup-Dateien auf Basis von v2.0.32 haben gezeigt, dass die Packing-Methode keinen spürbaren Einfluss auf die Rate von False-Positives hat.</p>
+
+<h3 id="T1027_007">T1027.007 Obfuscation: Dynamic API Resolution</h3>
+<p>AutoHotkey löst APIs zur Laufzeit auf, z.B. für <a href="../lib/DllCall.htm">DllCall</a> oder beim Aufruf bestimmter Funktionen, die aus irgendeinem Grund nicht direkt importiert werden können. Die Fähigkeit, eine API zur Laufzeit aufzulösen, lässt sich feststellen. Dies gilt als Risikoindikator, da das Programm potenziell verschleiert, welche Funktionen es importiert.</p>
+<p>Analyzers stufen die Existenz von LoadLibrary und GetProcAddress als verdächtig ein. Es ist zwar möglich, APIs ohne diese Funktionen aufzulösen, aber wenn man dabei erwischt wird, wäre dies umso verdächtiger, da es wohl keinen anderen Zweck gibt, als die Erkennung zu umgehen.</p>
+
+<h3 id="T1027_015">T1027.015 Obfuscation: Compression</h3>
+<p>Komprimierte Payloads sind bei EXE-basierten Installern wie dem AutoHotkey-Setup gang und gäbe. Die von uns verwendeten Methoden lassen sich mit herkömmlichen PE-Analyzers leicht zurückverfolgen, könnten aber dennoch bei einigen Antiviren-Engines die Risikobewertung durch Heuristiken oder Machine-Learning-Modelle beeinflussen. Die Standard-Interpreter-Binärdateien (wie z.B. AutoHotkey64.exe) enthalten ausschließlich gewöhnliche Ressourcen wie Symbole, Dialogfenster und Menüs.</p>
+
+<h3 id="T1055_009">T1055.009 Process Injection: Proc Memory</h3>
+<p>Dies wird durch die Existenz von Funktionen zur Umsetzung von <a href="../lib/ListViewGetContent.htm">ListViewGetContent</a> und <a href="../lib/StatusBarGetText.htm">StatusBarGetText</a> ausgelöst, da diese in eine Datenstruktur des Zielprozesses schreiben müssen.</p>
+
+<h3 id="T1056_001">T1056.001 Keylogging</h3>
+<p>Dies wird durch die Existenz von folgenden Funktionen ausgelöst:</p>
+<ul>
+  <li>SetWindowsHookEx, die Tastatur-Hooks und andere Arten von Hooks installieren kann.</li>
+  <li>GetKeyboardState, die für zuverlässigere Änderungen des Modifikatorstatus während <a href="../lib/ControlSend.htm">ControlSend</a> verwendet wird.</li>
+  <li>GetAsyncKeyState, die von <a href="../lib/GetKeyState.htm">GetKeyState</a> und zur Ermittlung des Modifikatorstatus während <a href="../lib/Send.htm">Send</a> oder Hook-Hotkey-Erkennung verwendet wird.</li>
+</ul>
+<p>AutoHotkey installiert einen Tastatur-Hook für <a href="../lib/InstallKeybdHook.htm#Remarks">verschiedene Zwecke</a>, sofern vom Skript benötigt.</p>
+<p>SetWindowsHookEx wird außerdem für Journal-Playback-Hooks verwendet, also für <a href="../lib/Send.htm#SendPlay">SendPlay</a>.</p>
+<p id="GetKeyState">Die native GetKeyState-Funktion wurde ebenfalls mit Keylogging in Verbindung gebracht, wird jedoch überwiegend für harmlose Zwecke genutzt. Der Funktionsimport wurde vom Analyzer nicht direkt als verdächtig eingestuft, wohl aber die Existenz einer Schleife, die "Tastendrücke durch Abfragen des Tastenstatus protokolliert". Wahrscheinlich sind <a href="https://github.com/AutoHotkey/AutoHotkey/blob/3bcf273dd88286b0f5fb8f676be11179bdba92aa/source/application.cpp#L503">Aufrufe innerhalb der Meldungsschleife</a> gemeint, die keine Tastenabfrage durchführen, sondern lediglich den Status der Modifikatortasten prüfen.</p>
+
+<h3 id="T1057">T1057 Process Discovery</h3>
+<p>Dies wird durch die Existenz von Funktionen zur Umsetzung von <a href="../lib/ProcessExist.htm">ProcessExist</a>, <a href="../lib/ProcessWait.htm">ProcessWait</a> und <a href="../lib/ProcessGetParent.htm">ProcessGetParent</a> ausgelöst. <a href="../lib/ProcessGetName.htm">ProcessGetName</a> und <a href="../lib/ProcessGetName.htm">ProcessGetPath</a> nutzen diese Funktionen ebenfalls, um einen Namen in eine Prozess-ID aufzulösen.</p>
+<p>Einige Sandboxes haben festgestellt, dass das Programm möglicherweise versucht, den Windows-Explorer-Prozess zu erkennen (was häufig für Injektionen verwendet wird). Dies könnte durch die Zeichenketten "Shell_TrayWnd" und "Program Manager" ausgelöst worden sein. Ersteres wird verwendet, um die Taskleiste für verschiedene harmlose Zwecke zu ermitteln (Einzelheiten finden Sie im Quellcode). Letzteres wird verwendet, um das Desktop-Fenster bei <a href="../lib/GroupAdd.htm">GroupAdd</a> auszuschließen.</p>
+
+<h3 id="T1059_003">T1059.003 Windows Command Shell</h3>
+<q>Angreifer können <em>cmd</em> ausnutzen, um verschiedene Befehle und Payloads auszuführen.</q>
+<p>Dies wird durch die Existenz des Variablennamens <a href="../Variables.htm#ComSpec">ComSpec</a> und durch die Existenz von Funktionen zur Umsetzung von <a href="../lib/Run.htm">Run</a> ausgelöst: Die Deinstallationsroutine des AutoHotkey-Setups nutzt ComSpec, um sich selbst zu löschen.</p>
+
+<h3 id="T1070_006">T1070.006 Timestomp</h3>
+<q>Angreifer können die Zeitstempel von Dateien ändern, um neue Dateien oder Änderungen an bestehenden Dateien zu verschleiern.</q>
+<p>Dies wird durch die Existenz von SetFileTime ausgelöst. SetFileTime wird nur aufgerufen, wenn das Skript <a href="../lib/FileSetTime.htm">FileSetTime</a> aufruft.</p>
+
+<h3 id="T1071_001">T1071.001 Web Protocols</h3>
+<p>Im Zusammenhang mit <a href="../lib/Download.htm">Download</a>.</p>
+
+<h3 id="T1095">T1095 Non-Application Layer Protocol</h3>
+<p>Socket- bzw. Netzwerkfunktionen werden vom Debugger-Backend zur Implementierung des DBGp-Protokolls verwendet.</p>
+
+<h3 id="T1112">T1112 Modify Registry</h3>
+<q>Angreifer können die Windows-Registry nutzen, um andere Techniken bezüglich Umgehung von Abwehrmaßnahmen, Persistenz und Ausführung zu unterstützen.</q>
+<p>Im Zusammenhang mit <a href="../lib/RegWrite.htm">RegWrite</a>.</p>
+<p>Es gibt viele legitime Gründe, die Registry zu bearbeiten. Daher wirkt sich das vermutlich – wenn überhaupt – nur in Kombination mit anderen Faktoren auf die Erkennungsrate aus.</p>
+
+<h3 id="T1113">T1113 Screen Capture</h3>
+<p>Dies wird durch eine Kombination von GDI-Funktionen ausgelöst, die von <a href="../lib/ImageSearch.htm">ImageSearch</a> und <a href="../lib/PixelSearch.htm">PixelSearch</a> verwendet werden. Technisch gesehen erfassen diese Funktionen ein Bild des Bildschirms und schreiben es in einen temporären Puffer, um die Suche durchzuführen.</p>
+
+<h3 id="T1115">T1115 Clipboard Data</h3>
+<p>Im Zusammenhang mit <a href="../Variables.htm">A_Clipboard</a>, <a href="../lib/ClipboardAll.htm">ClipboardAll</a> und <a href="../lib/OnClipboardChange.htm">OnClipboardChange</a>.</p>
+
+<h3 id="T1134">T1134 Access Token Manipulation</h3>
+<q>Angreifer können Zugriffstoken verändern, um als anderer Benutzer oder unter einem anderen Sicherheitskontext Aktionen durchzuführen und Zugriffskontrollen zu umgehen.</q>
+<p>Die <a href="../lib/Shutdown.htm">Shutdown</a>-Funktion benötigt Zugriffstoken-Manipulation, um das System herunterfahren zu dürfen.</p>
+
+<h3 id="T1497_003">T1497.003 Virtualization/Sandbox Evasion: Time Based Checks</h3>
+<p>Im Code von AutoHotkey gibt es Zeitprüfungen mittels wiederholter Abfrage des Tick-Counts, z.B. um regelmäßige Meldungsüberprüfungen während der Ausführung eines Skripts durchzuführen oder um ein Warten bei einer Zeitüberschreitung zu beenden. Analyzers stufen solche Zeitprüfungen als verdächtig ein, weil damit Analysen umgangen werden können.</p>
+
+<h3 id="T1547_009">T1547.009 Boot or Logon Autostart Execution: Shortcut Modification</h3>
+<p>In mindestens einem Fall (jedoch nicht in allen) hat eine Sandbox die Verwendung des ShellLink-COM-Objekts im AutoHotkey-Setup als verdächtig eingestuft und fälschlicherweise mit dem Autostart in Verbindung gebracht. Die Verknüpfungsdatei wird in <code>A_Programs</code> oder <code>A_ProgramsCommon</code> erstellt, nicht im Startup-Unterordner. Dies ist eine häufig vorkommende Aktion für einen Installer.</p>
+<p>Hierbei handelt es sich um einen Erkennungsfehler vonseiten der Sandbox, der vermutlich kaum Einfluss auf die False-Positive-Rate haben dürfte.</p>
+
+<h3 id="T1553_002">T1553.002 Subvert Trust Controls: Code Signing</h3>
+<p>Das Setup erstellt ein selbstsigniertes Stammzertifikat, um die UIA-EXE-Dateien für <a href="../Program.htm#Installer_uiAccess">Mit UI-Access starten</a> zu signieren, wofür eine signierte Binärdatei erforderlich ist. Dies wird eher von einer Sandbox als durch eine statische Analyse erkannt. Für Benutzer besteht zwar kein Risiko, doch insgesamt könnte das verdächtig wirken. Entwickler seriöser Software verwenden in der Regel entweder ein kostenpflichtiges Zertifikat zum Signieren oder verzichten ganz auf eine Signatur (weil sie kein UI-Access benötigen).</p>
+<p>Dank <a href="#Code_Signing">signierter Releases</a> entfällt künftig die Notwendigkeit von selbstsignierten Zertifikaten.</p>
+
+<h3 id="T1622">T1622 Debugger Evasion</h3>
+<q>Angreifer können verschiedene Methoden nutzen, um Debugger zu erkennen und zu umgehen.</q>
+<p>Zwei verschiedene Funktionen lösen das aus:</p>
+<ul>
+  <li>OutputDebugString, die von Release-Builds von AutoHotkey nicht direkt aufgerufen wird, es sei denn, das Skript ruft OutputDebug auf.</li>
+  <li>IsDebuggerPresent, die von der C-Laufzeitumgebung aufgerufen wird, wenn bestimmte unbehandelte Fehler auftreten. Offizielle Builds von AutoHotkey sind statisch mit der C-Laufzeitumgebung verlinkt und enthalten daher diesen Code.</li>
+</ul>
+
+<h2 id="Other_Indicators">Sonstige Indikatoren</h2>
+<p>Diese Risikoindikatoren zeigten sich bei der Analyse von AutoHotkey-EXE-Dateien mit PE-Analyzers. Das sind eher allgemeine Indikatoren, die in den Berichten der Analyzers nicht ausdrücklich bestimmten Techniken von MITRE ATT&amp;CK<sup>®</sup> zugeordnet wurden. Manche Indikatoren geben einem Analysten lediglich Anlass, die Datei genauer unter die Lupe zu nehmen – doch wenn Sicherheitsanalysten einen Indikator als bedenklich einstufen, könnte er durchaus in heuristische oder Machine-Learning-basierte Erkennungsverfahren einfließen.</p>
+
+<h3 id="Process-Launch_APIs">Prozessstart-APIs</h3>
+<p>Der Analyzer hat Funktionen als verdächtig eingestuft, die von <a href="../lib/Run.htm">Run</a>, <a href="../lib/Run.htm">RunWait</a> und Menüoptionen (z.B. zum Öffnen der Hilfedatei) verwendet werden. Die Fähigkeit, andere Programme zu starten, ist nichts Ungewöhnliches. Daher wirkt sich das vermutlich – wenn überhaupt – nur in Kombination mit anderen Faktoren auf die Erkennungsrate aus.</p>
+
+<h3 id="Interacts_with_Services">Interaktion mit Diensten</h3>
+<p>In v2.0.32 und niedriger erfolgte die Umsetzung von <a href="../Variables.htm#IsAdmin">A_IsAdmin</a> durch Abfragen des Dienststeuerungsmanagers. Dieser Ansatz wurde vermutlich aus Kompatibilitätsgründen mit älteren Systemen gewählt. Inzwischen kann eine elegantere Methode verwendet werden, da AutoHotkey die Unterstützung für Windows XP und niedriger eingestellt hat.</p>
+
+<h3 id="Code_Signing">Codesignierung</h3>
+<p>Codesignierung allein schützt nicht vor False-Positives. Dennoch sollte man nicht darauf verzichten. Eine fehlende Signatur gilt fast immer als Risikoindikator. Erfahrungsberichte deuten darauf hin, dass unsignierte Dateien häufiger als Malware eingestuft werden. Die aktuellen AutoHotkey-Releases sind nicht signiert, aber wir arbeiten bereits an einer Lösung.</p>
+<p>Kompilierte Skripte profitieren nicht von signierten AutoHotkey-Releases. Da beim Kompilieren eines Skripts die Basis-EXE-Datei verändert werden muss, muss die Signatur aus der Datei entfernt werden. Autoren haben die Möglichkeit, ihre kompilierten Skripte mit einem eigenen Zertifikat zu signieren.</p>
+
+</body>
+</html>
