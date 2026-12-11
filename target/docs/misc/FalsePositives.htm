@@ -15,11 +15,11 @@
 
 <h1>Malware False Positives</h1>
 
-<p>Gelegentlich werden die EXE-Dateien von AutoHotkey als Malware (Schadprogramm) eingestuft, meist mit vagen Begriffen wie "Trojan.Heur!" oder "Malicious.high.ml.score" und manchmal auch mit spezifischeren (aber falschen) Begriffen wie "Trojan:Win32/Wacatac.H!ml". Grundsätzlich gibt es keine Erklärung oder Belege dafür, warum die Dateien diese Einstufung erhalten haben. Daher bleibt einem nichts anderes übrig, als dem jeweiligen Anbieter <a href="https://www.autohotkey.com/boards/viewtopic.php?f=17&t=62266">alle False-Positives (Falschmeldungen) mitzuteilen</a>.</p>
+<p>Gelegentlich werden die EXE-Dateien von AutoHotkey als Malware (Schadprogramm) eingestuft, meist mit vagen Begriffen wie "Trojan.Heur!" oder "Malicious.high.ml.score" und manchmal auch mit spezifischeren (aber falschen) Begriffen wie "Trojan:Win32/Wacatac.H!ml". Grundsätzlich gibt es keine Erklärung oder Belege dafür, warum die Dateien diese Einstufung erhalten haben. Daher bleibt einem nichts anderes übrig, als dem jeweiligen Anbieter <a href="https://www.autohotkey.com/boards/viewtopic.php?f=17&t=62266">alle False Positives (Falschmeldungen) mitzuteilen</a>.</p>
 <p>Dieses Dokument liefert einige mögliche Erklärungen dafür, warum das passiert.</p>
 
 <h2 id="crt">C-Laufzeitbibliothek</h2>
-<p>In v2.0.32 und niedriger wurden die EXE-Dateien von AutoHotkey mit der statisch verlinkten C-Laufzeitbibliothek erstellt. Dies hat praktisch den Effekt, dass C-Laufzeitfunktionen in die EXE-Datei selbst integriert werden, um die Portabilität der Datei zu verbessern. Hierbei handelt es sich um Microsoft-Code. Allein daraus lässt sich jedoch nicht auf das Verhalten oder die Absicht des Programms schließen. Einige Entwickler beobachten eine höhere Rate von False-Positives, wenn die Laufzeit statisch verlinkt ist, einschließlich Erkennungen durch den Microsoft Defender.</p>
+<p>In v2.0.32 und niedriger wurden die EXE-Dateien von AutoHotkey mit der statisch verlinkten C-Laufzeitbibliothek erstellt. Dies hat praktisch den Effekt, dass C-Laufzeitfunktionen in die EXE-Datei selbst integriert werden, um die Portabilität der Datei zu verbessern. Hierbei handelt es sich um Microsoft-Code. Allein daraus lässt sich jedoch nicht auf das Verhalten oder die Absicht des Programms schließen. Einige Entwickler beobachten eine höhere Rate von False Positives, wenn die Laufzeit statisch verlinkt ist, einschließlich Erkennungen durch den Microsoft Defender.</p>
 <p>Windows 10 und höher enthalten die "Universal CRT". Diese Laufzeit bewahrt die Portabilität des Programms, reduziert potenziell auftretende Malware False Positives und verringert sogar die Dateigröße. Für ältere, unterstützte Windows-Versionen kann die Universal CRT via <a href="https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist#latest-supported-redistributable-version">Microsoft Visual C++ Redistributable</a> oder <a href="https://catalog.update.microsoft.com/Search.aspx?q=KB3118401">Windows-Update KB3118401</a> installiert werden.</p>
 
 <h2 id="Detection_Methods">Erkennungsmethoden</h2>
@@ -34,14 +34,14 @@
   <li><p><strong>Mehr:</strong> Wenn der Payload oder Code innerhalb der Datei nicht vollständig analysiert werden kann, liegt es nahe, die Datei mit Vorsicht zu behandeln. Analyzers stufen Payloads als verdächtig ein, die ausführbar sind oder mutmaßlich komprimiert, verschlüsselt oder verschleiert wurden.</p></li>
 </ul>
 
-<h2 id="MITRE">MITRE ATT&amp;CK<sup>®</sup>-Indikatoren</h2>
+<h2 id="MITRE">MITRE ATT&amp;CK<sup>®</sup> Indikatoren</h2>
 <p>MITRE ATT&amp;CK<sup>®</sup> ist eine öffentlich zugängliche Wissensdatenbank bösartiger Taktiken und Techniken auf Basis realer Beobachtungen. Die Datenbank wird von einigen PE-Analyzers und Sandboxes herangezogen. Diese Taktiken und Techniken sind vermutlich genau das, worauf Antiviren-Heuristiken ausgelegt sind. Manche Indikatoren sind für sich genommen harmlos und ganz normal, doch mehrere davon können den "Malware-Score" einer Datei in die Höhe treiben.</p>
 <p>In den meisten Fällen hängen diese mit importierten Funktionen zusammen, die ein Skript potenziell nutzen könnte.</p>
 
 <h3 id="T1027_002">T1027.002 Obfuscation: Software Packing</h3>
 <p>Analyzers und Sandboxes melden gepackte Dateien auf unterschiedliche Weise – entweder nur allgemein oder konkret mit dem Hinweis auf UPX. Die Setup-Datei von AutoHotkey v2.0.0 bis v2.0.32 ist mit UPX komprimiert.</p>
 <p>UPX ist Open Source und entpackbar. Selbst einige kostenlose Tools sind in der Lage, die entpackte Version der Datei automatisch zu analysieren. Trotzdem stufen Analyzers und Sandboxes UPX als Risikoindikator ein, wodurch es vermutlich auch von Antiviren-Heuristiken negativ bewertet wird.</p>
-<p>Tests mit AutoHotkey-Setup-Dateien auf Basis von v2.0.32 haben gezeigt, dass die Packing-Methode keinen spürbaren Einfluss auf die Rate von False-Positives hat.</p>
+<p>Tests mit AutoHotkey-Setup-Dateien auf Basis von v2.0.32 haben gezeigt, dass die Packing-Methode keinen spürbaren Einfluss auf die Rate von False Positives hat.</p>
 
 <h3 id="T1027_007">T1027.007 Obfuscation: Dynamic API Resolution</h3>
 <p>AutoHotkey löst APIs zur Laufzeit auf, z.B. für <a href="../lib/DllCall.htm">DllCall</a> oder beim Aufruf bestimmter Funktionen, die aus irgendeinem Grund nicht direkt importiert werden können. Die Fähigkeit, eine API zur Laufzeit aufzulösen, lässt sich feststellen. Dies gilt als Risikoindikator, da das Programm potenziell verschleiert, welche Funktionen es importiert.</p>
@@ -126,7 +126,7 @@
 <p>In v2.0.32 und niedriger erfolgte die Umsetzung von <a href="../Variables.htm#IsAdmin">A_IsAdmin</a> durch Abfragen des Dienststeuerungsmanagers. Dieser Ansatz wurde vermutlich aus Kompatibilitätsgründen mit älteren Systemen gewählt. Inzwischen kann eine elegantere Methode verwendet werden, da AutoHotkey die Unterstützung für Windows XP und niedriger eingestellt hat.</p>
 
 <h3 id="Code_Signing">Codesignierung</h3>
-<p>Codesignierung allein schützt nicht vor False-Positives. Dennoch sollte man nicht darauf verzichten. Eine fehlende Signatur gilt fast immer als Risikoindikator. Erfahrungsberichte deuten darauf hin, dass unsignierte Dateien häufiger als Malware eingestuft werden. Die aktuellen AutoHotkey-Releases sind nicht signiert, aber wir arbeiten bereits an einer Lösung.</p>
+<p>Codesignierung allein schützt nicht vor False Positives. Dennoch sollte man nicht darauf verzichten. Eine fehlende Signatur gilt fast immer als Risikoindikator. Erfahrungsberichte deuten darauf hin, dass unsignierte Dateien häufiger als Malware eingestuft werden. Die aktuellen AutoHotkey-Releases sind nicht signiert, aber wir arbeiten bereits an einer Lösung.</p>
 <p>Kompilierte Skripte profitieren nicht von signierten AutoHotkey-Releases. Da beim Kompilieren eines Skripts die Basis-EXE-Datei verändert werden muss, muss die Signatur aus der Datei entfernt werden. Autoren haben die Möglichkeit, ihre kompilierten Skripte mit einem eigenen Zertifikat zu signieren.</p>
 
 </body>
