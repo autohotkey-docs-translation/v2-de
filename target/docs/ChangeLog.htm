@@ -16,6 +16,56 @@
 <p><a href="v2-changes.htm">Änderungen von v1.1 bis v2.0</a> behandelt die Unterschiede zwischen v1.1 und v2.0.</p>
 <p>Alle technischen Einzelheiten zu den Änderungen finden Sie auf <a href="https://github.com/AutoHotkey/AutoHotkey">GitHub</a>.</p>
 
+<h2 id="v2.0.36">2.0.36 - 29. Dezember 2026</h2>
+<p>Behoben: StatusBarGetText/Wait verursacht keinen Absturz mehr, wenn das Leistensegment benutzergezeichnet ist.</p>
+<p>Behoben: Kein undefiniertes Verhalten und keine Abstürze mehr beim Beenden des Programms, wenn ein Menu-Objekt nur über den Rückruf seines Menüpunkts referenziert wird.</p>
+<p>Behoben: Format verhält sich nicht mehr undefiniert und verursacht keinen Absturz mehr, wenn Folgendes zutrifft:</p>
+<ul>
+  <li>Eine Breiten-/Genauigkeitsspezifikation überschreitet 2**31.</li>
+  <li>Die Gesamtlänge überschreitet 2**31 Zeichen unter x64 oder 2**31-1 Zeichen unter x86.</li>
+  <li>Die Genauigkeitsspezifikation für einen Integer überschreitet den verfügbaren Arbeitsspeicher (4 Bytes pro Ziffer). Es gilt nun eine Obergrenze von 256 Ziffern, um ein sicheres Verhalten bei geringem Arbeitsspeicher zu gewährleisten. Dies gilt nur, wenn die Typspezifikation das Zeichen d, i, o, u, x oder X ist. Dies gilt nicht für die Breitenspezifikation.</li>
+</ul>
+
+<p><strong>Fehlerbehebungen, eingereicht von HotKeyIt via PR #393:</strong></p>
+
+<p>Behoben: Dateibezogene Funktionen verwenden keinen undefinierten Pfad mehr, wenn GetFullPathName fehlschlägt, z.B. wenn der Pfad zu lang ist oder nur aus Leerzeichen besteht. Dies betraf FileCopy, FileMove, DirMove, DirCopy, DirDelete, FileRecycle, FileCreateShortcut, FileInstall, TraySetIcon, #Include und die Ini-Funktionen.</p>
+<p>Behoben: RegDeleteKey schlägt nicht mehr fehl, wenn der Name eines Unterschlüssels 255 Zeichen lang ist.</p>
+<p>Behoben: <code>RegCreateKey()</code> überschreibt nicht mehr den aktuellen Wert einer Registry-Schleife (was zu einem möglichen Absturz führte).</p>
+<p>Behoben: SoundGetName verursacht keinen Absturz mehr, wenn der Index der Komponente 0 ist (was ungültig ist).</p>
+<p>Behoben: Sound-Funktionen verursachen kein Speicherleck mehr, wenn eine Komponente per Name gesucht wird.</p>
+<p>Behoben: StatusBarWait verursacht kein Prozesshandle-Leck und Speicherleck mehr, wenn der Text übereinstimmt oder die Wartezeit abgelaufen ist.</p>
+<p>Behoben: StatusBarWait gibt nicht mehr 1 zurück, sondern löst nun eine Ausnahme aus, wenn der Text nicht gelesen werden konnte.</p>
+<p>Behoben: ComObjConnect gibt das Event-Sink nun sofort frei, wenn das Verbinden fehlschlägt, sodass nachfolgende Versuche nicht stillschweigend ignoriert werden.</p>
+<p>Behoben: ImageSearch zerstört nicht mehr das Symbol von <code>"HICON:*<i>handle</i>"</code> und löscht nun die via Symbol erstellte temporäre Bitmap.</p>
+<p>Behoben: ControlGetItems schreibt nicht mehr ein Zeichen über das Ende seines Puffers hinaus, wenn das Steuerelement eine längere Zeichenkette als erwartet zurückgibt.</p>
+<p>Behoben: Drive-Funktionen akzeptieren nicht mehr "ax\" als Laufwerksbuchstaben.</p>
+<p>Behoben: Drive-Funktionen verursachen keinen Pufferüberlauf mehr, wenn der Pfad genau 259 Zeichen lang ist.</p>
+<p>Behoben: A_Clipboard enthält keine undefinierten Zeichen mehr nach einem Dateinamen, wenn dieser 998 Zeichen überschreitet.</p>
+<p>Behoben: Shutdown verursacht kein Token-Handle-Leck mehr.</p>
+<p>Behoben: DirSelect verursacht kein Speicherleck mehr, wenn ein Stammverzeichnis angegeben ist oder das Dialogfenster abgebrochen wird.</p>
+<p>Behoben: LoadPicture bewirkt nicht mehr, dass gdiplus.dll geladen und nicht wieder freigegeben wird, wenn das Bild bereits auf andere Weise geladen wurde.</p>
+<p>Behoben: Round verursacht keinen Pufferüberlauf mehr, wenn das Ergebnis mehr als 255 Zeichen lang ist.</p>
+<p>Behoben: Min und Max validieren nun ordnungsgemäß den Typ jedes Parameters nach dem ersten Parameter.</p>
+<p>Behoben: SubStr, StrReplace und RegExReplace geben keinen Pointer auf flüchtigen Stapelspeicher mehr zurück, wenn der Heuhaufen eine Zahl ist, die sich nicht in einer Variable befindet, und keine Ersetzungen vorgenommen werden.</p>
+<p>Behoben: SplitPath liest nicht mehr über das Ende der Eingabezeichenkette hinaus, wenn diese leer ist.</p>
+<p>Behoben: FileRead gibt wieder einen Wert für Texte größer als 2 GB zurück.</p>
+<p>Behoben: OnMessage und ähnliche Funktionen überspringen keine Rückrufe mehr, wenn ein Rückruf einen anderen Rückruf hinzugefügt und entfernt hat.</p>
+<p>Behoben: Gui-Ereignisse erlauben keinen zweiten Thread mehr, nachdem ein Rückruf sich selbst entfernt hat.</p>
+<p>Behoben: Keine Abstürze mehr, wenn ein Gui-Objekt durch eines seiner eigenen Ereignisse oder Meldungen zerstört wird.</p>
+<p>Behoben: Initialisierer statischer Variablen werden nicht mehr mehrfach ausgewertet, wenn sie als Ziel eines <code>goto</code> oder <code>break</code> von einer darüberliegenden verschachtelten Schleife heraus verwendet werden oder wenn die Funktion sich selbst in einer darüberliegenden Schleife aufgerufen hat.
+</p>
+<p>Behoben: Kein Absturz mehr beim Laden des Skripts, wenn eine Fat-Arrow-Funktion einen nicht-konstanten Parameter-Standardwert hat. Dies trat auf, wenn die Anweisung, die die Funktion enthält, direkt unter If/Else/Loop oder Ähnlichem (ohne geschweifte Klammern) steht oder die Bedingung von <code>else if</code> ist.</p>
+<p>Behoben: CallbackCreate gibt die Funktion unter x86 nicht mehr fälschlicherweise frei, wenn ParamAnzahl größer als 31 ist (unmittelbar vorm Auslösen des erwarteten Fehlers).</p>
+<p>Behoben: Sort verursacht keinen Absturz mehr und verwechselt keine Optionen mehr, wenn sein Sortierrückruf rekursiv Sort aufruft.</p>
+<p>Behoben: Kein hängender Pointer mehr, nachdem ein temporärer Haltepunkt in einer Fat-Arrow-Funktion erreicht wurde.</p>
+<p>Behoben: Freigegebener Speicher wird nicht mehr verwendet, wenn __Delete beim Beenden des Programms aufgerufen wird und zuvor eine Referenz auf eine globale oder statische Variable mit <code>&amp;var</code> abgerufen wurde.</p>
+
+<h2 id="v2.0.35">2.0.35 - 19. Dezember 2026</h2>
+<p>Behoben: FileExist gibt nicht mehr leer zurück, wenn eine Datei gesperrt ist.</p>
+<p>Behoben: FileGetTime und FileGetSize weisen nun Pfade mit Platzhaltern zurück.</p>
+<p>Behoben: FileGetAttrib schlägt nicht mehr fehl, wenn eine Datei gesperrt ist.</p>
+<p>Behoben: <code>Mod(-0x8000000000000000, -1)</code> löst unter x64 keinen kritischen Fehler mehr aus.</p>
+
 <h2 id="v2.0.34">2.0.34 - 11. Dezember 2026</h2>
 <p>Dieser Release enthält keine funktionalen Änderungen an den Haupt-Binärdateien von AutoHotkey.</p>
 <p>Behoben: setup.exe funktioniert nun auf Systemen ohne aktivierter ZIP-Ordner-Unterstützung (das Problem bestand seit v2.0.33).</p>

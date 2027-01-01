@@ -27,6 +27,7 @@
   <li><a href="#Remarks">Tipps und Hinweise</a></li>
   <li><a href="#alttab">Alt-Tab-Hotkeys</a></li>
   <li><a href="#Function">Benannte Funktions-Hotkeys</a></li>
+  <li><a href="#Directives">Direktiven</a></li>
 </ul>
 
 <h2 id="Intro">Einführung und einfache Beispiele</h2>
@@ -322,6 +323,45 @@ GroupAdd "AltTabFenster", "ahk_class #32771"  <em>; Älter, oder mit aktiviertem
 <p>Zwischen dem Hotkey und dem Funktionsnamen dürfen nur Leerraumzeichen oder Kommentare stehen.</p>
 <p>Die Benennung einer Funktion begünstigt auch die Selbstdokumentation von Hotkeys, wie im obigen Code, wo der Funktionsname den Hotkey beschreibt.</p>
 <p>Mit der <a href="lib/Hotkey.htm">Hotkey</a>-Funktion kann einem Hotkey auch eine Funktion oder ein Funktionsobjekt zugewiesen werden.</p>
+
+<h2 id="Directives">Direktiven</h2>
+<p>Folgende positionellen Direktiven haben Einfluss auf Hotkey-Definitionen:</p>
+<ul>
+  <li><a href="lib/_HotIf.htm">#HotIf</a>: Macht den Hotkey kontextabhängig.</li>
+  <li><a href="lib/_InputLevel.htm">#InputLevel</a>: Bestimmt, welche künstlichen Tastatur- oder Mausereignisse vom Hotkey ignoriert werden.</li>
+  <li><a href="lib/_MaxThreadsBuffer.htm">#MaxThreadsBuffer</a>: Veranlasst den Hotkey, Tastendrücke zu puffern statt zu ignorieren, wenn sein Thread-Limit erreicht wurde.</li>
+  <li><a href="lib/_MaxThreadsPerHotkey.htm">#MaxThreadsPerHotkey</a>: Bestimmt für den Hotkey die maximale Anzahl gleichzeitig vorhandener <a href="misc/Threads.htm">Threads</a>.</li>
+  <li><a href="lib/_SuspendExempt.htm">#SuspendExempt</a>: Schützt den Hotkey vor einer <a href="lib/Suspend.htm">Suspension</a>.</li>
+  <li><a href="lib/_UseHook.htm">#UseHook</a>: Bewirkt, dass der Hotkey mit dem Tastatur-Hook implementiert wird, falls nötig.</li>
+</ul>
+<p>Jede Direktive beeinflusst das Verhalten aller Hotkey-Definitionen zwischen dieser Direktive und dem nächsten Vorkommen derselben Direktive.</p>
+<p>Grundsätzlich entspricht die Reihenfolge der Direktiven und Hotkey-Definitionen genau den Quellcodezeilen, außer dass sich die <a href="lib/_Include.htm">#Include</a>-Direktive so verhält, als befände sich der Inhalt der Datei genau an der Position der Direktive (es sei denn, die Direktive wurde übersprungen, weil die Datei bereits inkludiert wurde).</p>
+<p><a href="lib/_HotIf.htm">#HotIf</a>, <a href="lib/_InputLevel.htm">#InputLevel</a>, <a href="lib/_MaxThreadsPerHotkey.htm">#MaxThreadsPerHotkey</a> und <a href="lib/_SuspendExempt.htm">#SuspendExempt</a> beeinflussen auch Hotstring-Definitionen.</p>
+<p>Bei <a href="lib/_InputLevel.htm">#InputLevel</a>, <a href="lib/_MaxThreadsBuffer.htm">#MaxThreadsBuffer</a>, <a href="lib/_MaxThreadsPerHotkey.htm">#MaxThreadsPerHotkey</a> und <a href="lib/_UseHook.htm">#UseHook</a> bestimmt das letzte Vorkommen der Direktive die Standardeinstellung für die <a href="lib/Hotkey.htm">Hotkey</a>-Funktion (oder <a href="lib/Hotstring.htm">Hotstring</a>-Funktion, sofern zutreffend). <a href="lib/_HotIf.htm">#HotIf</a> und <a href="lib/_SuspendExempt.htm">#SuspendExempt</a> haben keinen Einfluss auf Standardeinstellungen während der Skriptausführung.</p>
+<p>Direktiven sind innerhalb gestapelter Hotkeys zulässig, wie im Beispiel unten gezeigt.</p>
+<p>Eine Direktive zwischen den geschweiften Klammern des Körpers eines Hotkeys zu platzieren, ist zulässig, hat jedoch keinen Einfluss auf diesen Hotkey. Damit lässt sich eine vorherige Direktive rückgängig machen, doch meist ist es besser, die Direktive außerhalb der geschweiften Klammern zu verwenden. Zum Beispiel:</p>
+<pre>
+ListHotkeys  <em>; Zeigt, wie die Direktiven angewendet wurden (siehe Level).</em>
+
+^1::
+#InputLevel 1
+^2::{
+    #InputLevel 2  <em>; Wirkungslos, da es unten überschrieben wird.</em>
+    ExitApp
+}
+#InputLevel 0
+
+<em>; Sind viele Zeilen zwischen diesen beiden Gruppen von Hotkeys,
+; kann es sehr wichtig sein, dass die Einstellung oben zurückgesetzt wurde.</em>
+
+^3::
+#InputLevel 2
+^4::
+#InputLevel 0
+{
+    ExitApp
+}
+</pre>
 
 </body>
 </html>

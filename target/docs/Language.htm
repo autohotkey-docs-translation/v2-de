@@ -44,6 +44,8 @@
     <li><a href="#global-code">Globaler Code</a></li>
     <li><a href="#subroutines">Subroutinen</a></li>
     <li><a href="#functions">Funktionen</a></li>
+    <li><a href="#hotkeys">Hotkey-Definitionen</a></li>
+    <li><a href="#hotstrings">Hotstring-Definitionen</a></li>
     <li><a href="#-include">#Include</a></li>
   </ul></li>
   <li><a href="#misc">Verschiedenes</a>
@@ -308,7 +310,7 @@ Loop Parse t, "`n"
 
 SageHallo  <em>; SageHallo-Funktion aufrufen.</em></pre>
   </li>
-  <li>Eine <a href="Hotkeys.htm">Hotkey</a>- oder <a href="Hotstrings.htm">Hotstring</a>-Definition, die aus einem Hotkey oder Hotstring und einer einzelnen <a href="Concepts.htm#statement">Anweisung</a> oder einem <a href="lib/Block.htm">Block</a> besteht. Diese Art von Funktion kann nicht direkt aufgerufen werden, sondern wird immer dann ausgeführt, wenn der Hotkey oder Hotstring aktiviert wird. Zum Beispiel:
+  <li>Eine <a href="#hotkeys">Hotkey</a>- oder <a href="#hotstrings">Hotstring</a>-Definition, die aus einem Hotkey oder Hotstring und einer einzelnen <a href="Concepts.htm#statement">Anweisung</a> oder einem <a href="lib/Block.htm">Block</a> besteht. Diese Art von Funktion kann nicht direkt aufgerufen werden, sondern wird immer dann ausgeführt, wenn der Hotkey oder Hotstring aktiviert wird. Zum Beispiel:
 <pre>#p::Run "mspaint"  <em>; WIN+P drücken, um Paint zu starten.</em>
 #n::  <em>; WIN+N drücken, um Notepad zu starten.</em>
 {
@@ -342,6 +344,35 @@ SageHallo  <em>; SageHallo-Funktion aufrufen.</em></pre>
 <p>Die Funktion kann <a href="Functions.htm#return">einen Wert via Return zurückgeben</a>. Wenn sie das nicht tut, gibt sie standardmäßig eine leere Zeichenkette zurück.</p>
 <p>Eine Funktionsdefinition muss nicht vor dem Aufruf dieser Funktion stehen.</p>
 <p class="note">Einzelheiten finden Sie unter <a href="Functions.htm">Funktionen</a>.</p>
+
+<h3 id="hotkeys">Hotkey-Definitionen</h3>
+<p>Eine Hotkey-Definition bzw. ein "Doppelpunktpaar-Hotkey" ist eine Art von Deklaration, die einen Hotkey und eine Funktion, die bei Aktivierung des Hotkeys ausgeführt werden soll, definiert. Hotkey-Definitionen werden vor der <a href="Scripts.htm#auto">Startphase des Skripts</a> wirksam und können nicht bedingt ausgeführt werden.</p>
+<p>Eine typische Hotkey-Definition besteht aus optionalen <a href="Hotkeys.htm#Symbols">Modifikatorsymbolen</a> und einem <a href="KeyList.htm">Tastennamen</a> oder Zeichen, unmittelbar gefolgt von zwei Doppelpunkten (<code>::</code>). Abgesehen von Kommentaren, Direktiven und Leerzeilen darf nur Folgendes nach einer Hotkey-Definition angegeben werden:</p>
+<ul>
+  <li>Eine einzelne <a href="Concepts.htm#statement">Anweisung</a> rechts von <code>::</code>, die den Funktionskörper bildet.</li>
+  <li>Ein <a href="lib/Block.htm">Block</a>, der den Funktionskörper bildet, wobei die geschweifte Startklammer entweder auf derselben Zeile oder auf der nächsten Zeile stehen muss.</li>
+  <li>Eine <a href="Hotkeys.htm#Function">benannte Funktionsdefinition</a>, die dem Hotkey zugeordnet werden soll.</li>
+  <li>Eine <a href="Hotkeys.htm#alttab">Alt-Tab-Aktion</a> rechts von <code>::</code>.</li>
+  <li>Auf einer separaten Zeile eine weitere Hotkey- oder <a href="#hotstrings">Hotstring-Definition</a>, die derselben Funktion zugeordnet werden soll. Automatisch-ersetzende Hotstrings und Alt-Tab-Hotkeys sind in diesem Kontext nicht zulässig.</li>
+</ul>
+<p>Verwendet man eine einzelne Anweisung oder einen Block, wird implizit eine Funktion mit einem Parameter namens <code>ThisHotkey</code> definiert. Die Funktion selbst hat keinen Namen und kann nicht direkt aufgerufen werden.</p>
+<p>Bei benutzerdefinierten Kombinationen werden anstelle des einzelnen Tastennamens oder -zeichens zwei Tasten angegeben, die mit einem <code>&amp;</code> (links und rechts mindestens ein Leerzeichen) voneinander getrennt sind. Jeder Taste kann ein <a href="Hotkeys.htm#Tilde">Tildezeichen (~)</a> vorangestellt werden, aber andere Modifikatoren sind nicht zulässig.</p>
+<p><a href="Hotkeys.htm#Directives">Positionelle Direktiven</a> haben Einfluss auf Hotkey-Definitionen.</p>
+<p><strong>Siehe auch:</strong> <a href="Hotkeys.htm">Hotkeys</a> (alle Details)</p>
+
+<h3 id="hotstrings">Hotstring-Definitionen</h3>
+<p>Eine Hotstring-Definition bzw. ein "Doppelpunktpaar-Hotstring" ist eine Art von Deklaration, die einen Hotstring und entweder einen Ersatztext oder eine Funktion, die bei Aktivierung des Hotstrings ausgeführt werden soll, definiert. Hotstring-Definitionen werden vor der <a href="Scripts.htm#auto">Startphase des Skripts</a> wirksam und können nicht bedingt ausgeführt werden.</p>
+<p>Eine Hotstring-Definition besteht aus einem einzelnen Doppelpunkt (<code>:</code>), beliebig vielen <a href="Hotstrings.htm#Options">Optionen</a>, einem weiteren Doppelpunkt, einer auslösenden Abkürzung (oder einem anderen Text) und einem Doppelpunktpaar (<code>::</code>). Abgesehen von Kommentaren, Direktiven und Leerzeilen darf nur Folgendes nach einer Hotstring-Definition angegeben werden:</p>
+<ul>
+  <li>Ersatztext rechts von <code>::</code>, um einen automatisch-ersetzenden Hotstring zu erstellen.</li>
+  <li>Ist die <a href="Hotstrings.htm#X">X-Option</a> wirksam, eine einzelne <a href="Concepts.htm#statement">Anweisung</a> rechts von <code>::</code>, die den Funktionskörper bildet.</li>
+  <li>Ein <a href="lib/Block.htm">Block</a>, der den Funktionskörper bildet. Die geschweifte Startklammer kann optional auf derselben Zeile stehen, es sei denn, die <a href="Hotstrings.htm#T">Text-Option</a> oder <a href="Hotstrings.htm#R">Raw-Option</a> ist wirksam.</li>
+  <li>Eine <a href="Hotstrings.htm#Function">benannte Funktionsdefinition</a>, die dem Hotstring zugeordnet werden soll.</li>
+  <li>Auf einer separaten Zeile eine weitere Hotstring- oder <a href="#hotkeys">Hotkey-Definition</a>, die derselben Funktion zugeordnet werden soll. Automatisch-ersetzende Hotstrings und Alt-Tab-Hotkeys sind in diesem Kontext nicht zulässig.</li>
+</ul>
+<p>Verwendet man eine einzelne Anweisung oder einen Block, wird implizit eine Funktion mit einem Parameter namens <code>ThisHotkey</code> definiert. Die Funktion selbst hat keinen Namen und kann nicht direkt aufgerufen werden.</p>
+<p>Die <a href="lib/_Hotstring.htm">#Hotstring</a>-Direktive und einige andere <a href="Hotkeys.htm#Directives">positionelle Direktiven</a> haben Einfluss auf Hotstring-Definitionen.</p>
+<p><strong>Siehe auch:</strong> <a href="Hotstrings.htm">Hotstrings</a> (alle Details)</p>
 
 <h3 id="-include">#Include</h3>
 <p>Die <a href="lib/_Include.htm">#Include</a>-Direktive veranlasst das Skript, sich so zu verhalten, als wäre der Inhalt einer bestimmten Datei an genau dieser Stelle vorhanden. Dies wird oft verwendet, um Code in separate Dateien aufzuteilen oder um Skriptbibliotheken anderer Benutzer zu verwenden.</p>
